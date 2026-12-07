@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 
 import type { ClassItem } from "@/lib/site-data";
 
 import { MediaFrame } from "./media-frame";
+import { SiteDialog } from "./site-dialog";
 
 type ClassCardProps = ClassItem;
 
@@ -21,28 +22,6 @@ export function ClassCard({ title, description, image, alt, details }: ClassCard
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    document.body.classList.add("modal-open");
-    return () => document.body.classList.remove("modal-open");
-  }, [isOpen]);
-
-  function openDialog() {
-    dialogRef.current?.showModal();
-    setIsOpen(true);
-  }
-
-  function closeDialog() {
-    dialogRef.current?.close();
-  }
-
-  function handleDialogClose() {
-    setIsOpen(false);
-    triggerRef.current?.focus();
-  }
 
   return (
     <article className="class-card">
@@ -53,48 +32,36 @@ export function ClassCard({ title, description, image, alt, details }: ClassCard
       <div className="class-card__body">
         <h3>{title}</h3>
         <p>{description}</p>
-        <button ref={triggerRef} type="button" className="arrow-link class-card__more" onClick={openDialog}>
+        <button ref={triggerRef} type="button" className="arrow-link class-card__more" onClick={() => dialogRef.current?.showModal()}>
           <span>Objevit více</span>
           <svg aria-hidden="true" viewBox="0 0 38 12">
             <path d="M0 6h35M30 1l5 5-5 5" />
           </svg>
         </button>
       </div>
-      <dialog
-        ref={dialogRef}
+      <SiteDialog
+        dialogRef={dialogRef}
         className="class-dialog"
-        aria-labelledby={titleId}
-        onClose={handleDialogClose}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) closeDialog();
-        }}
+        labelledBy={titleId}
+        closeLabel={`Zavřít detail lekce ${title}`}
+        onClose={() => triggerRef.current?.focus()}
       >
-        <div className="class-dialog__panel">
-          <button
-            type="button"
-            className="class-dialog__close"
-            aria-label={`Zavřít detail lekce ${title}`}
-            onClick={closeDialog}
-          >
-            <span aria-hidden="true" />
-          </button>
-          <p className="class-dialog__eyebrow">Naše lekce</p>
-          <h2 id={titleId}>{title}</h2>
-          <div className="class-dialog__content">
-            {details.map((paragraph, paragraphIndex) => (
-              <p key={paragraphIndex}>
-                {paragraph.map((part, partIndex) =>
-                  part.strong ? (
-                    <strong key={partIndex}>{part.text}</strong>
-                  ) : (
-                    <span key={partIndex}>{part.text}</span>
-                  ),
-                )}
-              </p>
-            ))}
-          </div>
+        <p className="class-dialog__eyebrow">Naše lekce</p>
+        <h2 id={titleId}>{title}</h2>
+        <div className="class-dialog__content">
+          {details.map((paragraph, paragraphIndex) => (
+            <p key={paragraphIndex}>
+              {paragraph.map((part, partIndex) =>
+                part.strong ? (
+                  <strong key={partIndex}>{part.text}</strong>
+                ) : (
+                  <span key={partIndex}>{part.text}</span>
+                ),
+              )}
+            </p>
+          ))}
         </div>
-      </dialog>
+      </SiteDialog>
     </article>
   );
 }

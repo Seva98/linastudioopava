@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 
 const routes = ["/", "/studio", "/lekce", "/tym", "/cenik", "/kontakt"];
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("lina-gift-voucher-seen", "1"));
+});
+
 for (const route of routes) {
   test(`${route} renders without horizontal overflow`, async ({ page }) => {
     await page.goto(route);
